@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <title>Smart Naming — VideoSidekick</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-container">
+    <h1>Smart Naming Rules</h1>
+    <p>Tokens: <code>{title}</code>, <code>{domain}</code>, <code>{resolution}</code>, <code>{width}</code>, <code>{height}</code>, <code>{ext}</code>, <code>{vcodec}</code>, <code>{acodec}</code>, <code>{lang}</code>, <code>{date}</code>, <code>{timestamp}</code>, <code>{index}</code></p>
+    <div style="display:grid; gap:8px; margin-bottom:16px;">
+      <input id="ruleName" placeholder="Rule name" />
+      <input id="rulePattern" placeholder="Domain wildcard (e.g. *.example.com)" />
+      <input id="ruleTemplate" placeholder="Template (e.g. {domain}/{title} [{resolution}].{ext})" value="{domain}/{title} [{resolution}].{ext}" />
+      <button id="addRuleBtn" class="btn-primary">Add Rule</button>
+    </div>
+    <h2>Live Preview Tester</h2>
+    <div style="display:grid; gap:8px; margin-bottom:12px;">
+      <input id="testUrl" value="https://media.example.com/watch?v=123" />
+      <input id="testTitle" value="Sample Video: Demo / Test" />
+      <div>Output: <strong id="previewOut"></strong></div>
+    </div>
+    <h2>Saved Rules</h2>
+    <div id="rulesList" class="list"></div>
+  </div>
+  <script type="module" src="smartnaming.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "appDesc": {
+    "message": "Detect and download progressive, HLS, and DASH media with a tiered in-browser pipeline and optional SideKick."
+  },
+  "protectedBadge": {
+    "message": "Protected content — can't be downloaded"
+  },
+  "downloadBtn": {
+    "message": "Download"
+  },
+  "audioOnlyBtn": {
+    "message": "Audio only"
+  },
+  "previewBtn": {
+    "message": "Preview"
+  },
+  "clipBtn": {
+    "message": "Clip"
+  },
+  "inspectBtn": {
+    "message": "Inspect"
+  },
+  "copyUrlBtn": {
+    "message": "Copy URL"
+  },
+  "blacklistBtn": {
+    "message": "Blacklist"
+  },
+  "pinBtn": {
+    "message": "Pin"
+  },
+  "errNetwork": {
+    "message": "Network error while fetching media. Check your connection and retry."
+  },
+  "errHttp404": {
+    "message": "Media resource was not found (HTTP 404). Re-open the page to refresh links."
+  },
+  "errSourceExpired": {
+    "message": "Signed media URL expired (403/410) and could not be refreshed. Re-open the page and try again."
+  },
+  "errProtected": {
+    "message": "DRM-protected media cannot be downloaded."
+  },
+  "errDiskSpace": {
+    "message": "Insufficient disk space in browser storage. Free disk space or use the native sidekick."
+  },
+  "errUnsupported": {
+    "message": "This stream format or codec requires the native sidekick for transcoding."
+  },
+  "errSideKickUnavailable": {
+    "message": "SideKick is not installed or incompatible. Install/update SideKick or switch to in-browser backend."
+  },
+  "errUnknown": {
+    "message": "Download failed unexpectedly. Check diagnostics and retry."
+  }
+}

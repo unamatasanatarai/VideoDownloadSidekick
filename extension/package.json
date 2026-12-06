@@ -1,0 +1,20 @@
+{
+  "name": "videosidekick",
+  "version": "1.0.0",
+  "description": "Self-contained MV3 Firefox WebExtension for media detection and tiered downloading with optional Go SideKick.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node esbuild.config.mjs",
+    "test": "vitest run",
+    "lint": "web-ext lint --source-dir dist"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^143.0.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.9.0"
+  }
+}

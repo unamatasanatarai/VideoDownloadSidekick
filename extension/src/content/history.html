@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <title>Download History — VideoSidekick</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-container">
+    <h1>Download History</h1>
+    <div class="row" style="margin-bottom:12px;">
+      <input id="search" type="search" placeholder="Filter by title or domain..." style="flex:1;" />
+      <select id="statusFilter">
+        <option value="all">All statuses</option>
+        <option value="ok">Completed</option>
+        <option value="incomplete">Partial</option>
+        <option value="failed">Failed</option>
+        <option value="user_abort">Cancelled</option>
+      </select>
+      <button id="clearBtn" class="btn-danger">Clear All</button>
+    </div>
+    <div id="list" class="list"></div>
+  </div>
+  <script type="module" src="history.js"></script>
+</body>
+</html>

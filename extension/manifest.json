@@ -1,0 +1,89 @@
+{
+  "manifest_version": 3,
+  "name": "VideoSidekick",
+  "version": "1.0.0",
+  "description": "__MSG_appDesc__",
+  "default_locale": "en",
+  "icons": {
+    "16": "bitmaps/logo-16.png",
+    "32": "bitmaps/logo-32.png",
+    "48": "bitmaps/logo-48.png",
+    "96": "bitmaps/logo-96.png",
+    "128": "bitmaps/logo-128-color.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "videodownloadsidekick@videodownload.sidekick",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "permissions": [
+    "downloads",
+    "webRequest",
+    "webNavigation",
+    "scripting",
+    "declarativeNetRequest",
+    "storage",
+    "notifications",
+    "contextMenus",
+    "unlimitedStorage"
+  ],
+  "optional_permissions": [
+    "nativeMessaging",
+    "downloads.open",
+    "browsingData",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "type": "module",
+    "scripts": [
+      "service/main.js"
+    ]
+  },
+  "action": {
+    "default_title": "VideoSidekick",
+    "default_icon": {
+      "16": "bitmaps/logo-16-grey.png",
+      "32": "bitmaps/logo-32-grey.png"
+    }
+  },
+  "sidebar_action": {
+    "default_panel": "content/sidebar.html",
+    "default_icon": {
+      "16": "bitmaps/logo-16.png",
+      "32": "bitmaps/logo-32.png"
+    },
+    "open_at_install": true,
+    "default_title": "VideoDownloadSidekick"
+  },
+  "options_ui": {
+    "page": "content/options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "_execute_sidebar_action": {
+      "suggested_key": {
+        "default": "Alt+Up",
+        "mac": "Ctrl+Shift+Up"
+      }
+    },
+    "default-action": {
+      "description": "Download primary detected media",
+      "suggested_key": {
+        "default": "Alt+Down",
+        "mac": "Ctrl+Shift+Down"
+      }
+    }
+  }
+}

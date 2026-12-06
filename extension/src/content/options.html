@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <title>Settings — VideoSidekick</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-container">
+    <h1>Settings</h1>
+    <div class="form">
+      <label class="field"><span>Main button</span>
+        <select id="defaultAction">
+          <option value="download">Download</option>
+          <option value="save_as">Save as…</option>
+          <option value="audio">Audio only</option>
+          <option value="copy_url">Copy link</option>
+        </select>
+      </label>
+      <label class="field"><span>Preferred quality</span>
+        <select id="preferredQuality">
+          <option value="highest">Highest available</option>
+          <option value="2160">2160p (4K)</option>
+          <option value="1440">1440p</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+        </select>
+      </label>
+      <div class="field" id="siteActionsField" hidden><span>Per-site main button</span>
+        <ul id="siteActions" class="site-actions"></ul>
+      </div>
+      <label class="field"><span>Theme</span>
+        <select id="theme">
+          <option value="system">Match system</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label class="field"><span>Download engine</span>
+        <select id="backend">
+          <option value="auto">Automatic</option>
+          <option value="wasm">Always in the browser</option>
+          <option value="sidekick">Always SideKick</option>
+        </select>
+      </label>
+      <label class="field"><span>Container when SideKick converts</span>
+        <select id="defaultContainer">
+          <option value="mp4">MP4</option>
+          <option value="mkv">MKV</option>
+          <option value="webm">WebM</option>
+          <option value="keep">Keep original</option>
+        </select>
+      </label>
+      <label class="field"><span>Ignore files smaller than (KB)</span>
+        <input id="minSizeKb" type="number" min="0" step="10" />
+      </label>
+      <label class="field"><span>Simultaneous downloads</span>
+        <input id="maxConcurrentDownloads" type="number" min="1" max="10" />
+      </label>
+      <label class="field"><span>Parallel segment requests per stream</span>
+        <input id="segmentConcurrency" type="number" min="1" max="16" />
+      </label>
+      <label class="check"><input type="checkbox" id="smartNamingEnabled" /> Use smart naming rules</label>
+      <label class="check"><input type="checkbox" id="saveAsPrompt" /> Ask where to save each file</label>
+      <label class="check"><input type="checkbox" id="recordPrivateMedia" /> Detect media in private windows</label>
+      <p id="savedNote" class="pill" role="status" aria-live="polite"></p>
+    </div>
+
+    <h2>SideKick</h2>
+    <p>Optional. Needed for sites like YouTube. It sets up everything it needs by itself (<code>yt-dlp</code>, <code>ffmpeg</code>, about 320 MB). Install it, then enable it here.</p>
+    <div id="sidekickInstall"></div>
+    <div class="row" id="sidekickRow">
+      <button id="enableSideKickBtn" class="btn-primary">Enable SideKick</button>
+      <span id="sidekickStatus" class="pill"></span>
+    </div>
+
+    <h2>More</h2>
+    <div class="row">
+      <button id="openSmartNamingBtn">Smart naming rules</button>
+      <button id="copyDiagnosticsBtn">Copy diagnostics</button>
+      <button id="exportSettingsBtn">Export settings</button>
+    </div>
+
+    <h2>Privacy</h2>
+    <p>VideoSidekick reads media URLs and request headers in memory only, to detect and download media when you ask. No telemetry, no remote code; nothing leaves your device. Cookies and authorization headers are never stored.</p>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

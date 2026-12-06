@@ -1,0 +1,5 @@
+["avformat","avcodec","avbsf",
+ "demuxer-mpegts","demuxer-mp4","demuxer-matroska","demuxer-aac","demuxer-mp3","demuxer-ac3","demuxer-eac3",
+ "muxer-mp4","muxer-matroska","muxer-webm","muxer-adts","muxer-mp3",
+ "parser-h264","parser-hevc","parser-aac","decoder-aac","parser-mpegaudio","parser-ac3","parser-opus","parser-vp9","parser-av1",
+ "bsf-aac_adtstoasc","bsf-h264_mp4toannexb","bsf-hevc_mp4toannexb","bsf-extract_extradata"]

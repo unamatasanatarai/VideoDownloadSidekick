@@ -1,0 +1,76 @@
+DOCKER_IMAGE := vds-dev
+DIST_DIR := $(CURDIR)/dist
+RELEASE_DIR := $(CURDIR)/release
+VERSION := $(shell cat VERSION)
+
+.DEFAULT_GOAL := help
+
+.PHONY: help docker-build check build package test lint sidekick sidekick-install sidekick-uninstall clean
+
+help: ## Show all available commands
+	@echo "VideoSidekick — Available Commands:"
+	@echo ""
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  make %-18s %s\n", $$1, $$2}'
+	@echo ""
+	@echo "First-time Firefox setup:"
+	@echo "  1. make build"
+	@echo "  2. Open Firefox and go to: about:debugging#/runtime/this-firefox"
+	@echo "  3. Click 'Load Temporary Add-on...' and select: dist/manifest.json"
+	@echo "  4. Click the toolbar button to open the sidebar"
+
+docker-build: ## Build the Docker container with Node, Go, ffmpeg, yt-dlp, and web-ext
+	docker build -t $(DOCKER_IMAGE) .
+
+check: docker-build ## Run typecheck, build, unit tests, web-ext lint, and Go tests in Docker
+	docker run --rm $(DOCKER_IMAGE)
+
+# No bind mounts: sharing the working tree with the Docker VM (e.g. Colima's sshfs) is very slow
+# and can hang. Sources go in through `docker build` (cached; only changed files are re-sent) and
+# results come back with `docker cp`; both use Docker's API socket.
+#
+# $(call run_in_container,COMMAND,PATH): run COMMAND in a fresh container of the image (it starts
+# in /workspace/extension; /workspace mirrors the repository) and copy its /workspace/PATH to
+# ./$(notdir PATH).tmp. The caller swaps that into place, so a failed run leaves the previous
+# output untouched.
+define run_in_container
+	@cid=$$(docker create $(DOCKER_IMAGE) sh -c '$(1)') && \
+	trap 'docker rm -f $$cid >/dev/null' EXIT && \
+	docker start -a $$cid && \
+	docker cp $$cid:/workspace/$(2) ./$(notdir $(2)).tmp >/dev/null
+endef
+
+# Unsigned macOS builds of SideKick (no cgo, so they cross-compile in the Linux container).
+# Apple Silicon binaries get the ad-hoc signature they need from Go's linker.
+SIDEKICK_RELEASE_BUILD = cd /workspace/sidekick && for arch in arm64 amd64; do \
+	CGO_ENABLED=0 GOOS=darwin GOARCH=$$arch go build -trimpath -ldflags "-X main.AppVersion=$(VERSION)" \
+	-o /workspace/release/sidekick-darwin-$$arch ./cmd/sidekick || exit 1; done
+
+build: docker-build ## Build the extension into ./dist/ (for loading into Firefox)
+	@rm -rf dist.tmp dist.old
+	$(call run_in_container,npm run typecheck && npm run build,extension/dist)
+	@if [ -d dist ]; then mv dist dist.old; fi; mv dist.tmp dist; rm -rf dist.old
+	@echo "Built ./dist"
+
+package: docker-build ## Build everything a release ships into ./release/ (add-on .zip, macOS SideKick binaries, SHA256SUMS)
+	@rm -rf release.tmp
+	$(call run_in_container,npm run build && npx web-ext build --source-dir dist --artifacts-dir /workspace/release --overwrite-dest && $(SIDEKICK_RELEASE_BUILD) && cd /workspace/release && sha256sum * > SHA256SUMS,release)
+	@rm -rf release && mv release.tmp release
+	@ls -l release
+
+test: docker-build ## Run TypeScript (Vitest) and Go unit tests in Docker
+	docker run --rm $(DOCKER_IMAGE) sh -c "npm test && (cd ../sidekick && go test ./...)"
+
+lint: docker-build ## Lint the built extension with web-ext lint
+	docker run --rm $(DOCKER_IMAGE) sh -c "npm run build && npm run lint"
+
+sidekick: ## Build the optional Go SideKick binary (./sidekick/sidekick)
+	cd sidekick && go build -ldflags "-X main.AppVersion=$(VERSION)-dev" -o sidekick ./cmd/sidekick
+
+sidekick-install: sidekick ## Build and register SideKick with Firefox on this Mac
+	./sidekick/sidekick install
+
+sidekick-uninstall: ## Unregister SideKick from Firefox
+	./sidekick/sidekick uninstall
+
+clean: ## Remove generated build artifacts (dist, release, sidekick binary)
+	rm -rf $(DIST_DIR) $(RELEASE_DIR) sidekick/sidekick

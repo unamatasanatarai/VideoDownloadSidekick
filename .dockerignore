@@ -1,0 +1,13 @@
+node_modules
+dist
+dist.tmp
+dist.old
+release
+release.tmp
+web-ext-artifacts
+.git
+sidekick/sidekick
+__DOCS
+.claude
+extension/node_modules
+extension/dist
