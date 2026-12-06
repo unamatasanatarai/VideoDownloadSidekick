@@ -4,6 +4,7 @@ dist.tmp
 dist.old
 release
 release.tmp
+signed.tmp
 web-ext-artifacts
 .git
 sidekick/sidekick

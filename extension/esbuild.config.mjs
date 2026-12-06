@@ -19,6 +19,26 @@ const libavFiles = existsSync(libavDir)
   ? readdirSync(libavDir).filter((f) => /\.(mjs|wasm|md)$/.test(f))
   : [];
 const libavFrontend = libavFiles.find((f) => /^libav-.*\.mjs$/.test(f) && !f.includes(".wasm.")) ?? null;
+const libavFactory = libavFiles.find((f) => /^libav-.*\.wasm\.mjs$/.test(f)) ?? null;
+if (libavFrontend && !libavFactory) throw new Error("vendor/libav has no .wasm.mjs factory next to " + libavFrontend);
+
+// We always hand LibAV() the factory we imported ourselves (libav_remux.ts), so the frontend's own
+// loader (dynamic import/require/importScripts/<script> of a computed URL) is dead code. Cutting it
+// keeps unvetted dynamic loading out of the add-on, which is also what `web-ext lint` flags.
+const LIBAV_LOADER_START = 'if(mode==="worker"){}else if(useES6){return import(toImport)';
+const LIBAV_LOADER_END = "document.body.appendChild(scr)})).then((function(){return libav.factories[toImport]=LibAVFactory}))}";
+function stripLibavLoader(src) {
+  const start = src.indexOf(LIBAV_LOADER_START);
+  const end = src.indexOf(LIBAV_LOADER_END, start);
+  if (start < 0 || end < 0 || src.indexOf(LIBAV_LOADER_START, start + 1) >= 0) {
+    throw new Error("libav.js loader not found where expected: update stripLibavLoader in esbuild.config.mjs for this libav.js version");
+  }
+  return (
+    src.slice(0, start) +
+    'if(mode==="worker"){}else{return Promise.reject(new Error("libav.js: pass opts.factory"))}' +
+    src.slice(end + LIBAV_LOADER_END.length)
+  );
+}
 if (!libavFrontend) console.warn("vendor/libav is missing: in-browser remux is disabled (run tools/libav/build.sh from the repository root)");
 
 function copyStaticAssets() {
@@ -36,10 +56,17 @@ function copyStaticAssets() {
   });
   if (libavFrontend) {
     mkdirSync(resolve(distDir, "download_worker/libav"), { recursive: true });
-    for (const f of libavFiles) cpSync(resolve(libavDir, f), resolve(distDir, "download_worker/libav", f));
-    // A fixed name lets the worker import it with a literal path; it finds its .wasm.mjs by version itself.
-    cpSync(resolve(libavDir, libavFrontend), resolve(distDir, "download_worker/libav/libav.mjs"));
-    rmSync(resolve(distDir, "download_worker/libav", libavFrontend));
+    // Fixed names let the worker import both with literal paths. The factory finds its .wasm.wasm
+    // next to itself (import.meta.url), so that file keeps its versioned name.
+    for (const f of libavFiles) {
+      if (f === libavFrontend || f === libavFactory) continue;
+      cpSync(resolve(libavDir, f), resolve(distDir, "download_worker/libav", f));
+    }
+    writeFileSync(
+      resolve(distDir, "download_worker/libav/libav.mjs"),
+      stripLibavLoader(readFileSync(resolve(libavDir, libavFrontend), "utf8"))
+    );
+    cpSync(resolve(libavDir, libavFactory), resolve(distDir, "download_worker/libav/libav.wasm.mjs"));
   }
 }
 
@@ -69,7 +96,7 @@ const common = {
   minify: false,
   logLevel: "info",
   define: { LIBAV_BUNDLED: JSON.stringify(Boolean(libavFrontend)) },
-  external: ["./libav/libav.mjs"]
+  external: ["./libav/libav.mjs", "./libav/libav.wasm.mjs"]
 };
 
 const contexts = [

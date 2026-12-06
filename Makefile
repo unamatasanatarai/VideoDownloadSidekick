@@ -5,7 +5,7 @@ VERSION := $(shell cat VERSION)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help docker-build check build package test lint sidekick sidekick-install sidekick-uninstall clean
+.PHONY: help docker-build check build package sign test lint sidekick sidekick-install sidekick-uninstall clean
 
 help: ## Show all available commands
 	@echo "Video Download Sidekick — Available Commands:"
@@ -55,6 +55,25 @@ package: docker-build ## Build everything a release ships into ./release/ (add-o
 	@rm -rf release.tmp
 	$(call run_in_container,npm run build && npx web-ext build --source-dir dist --filename "videodownloadsidekick-{version}.zip" --artifacts-dir /workspace/release --overwrite-dest && $(SIDEKICK_RELEASE_BUILD) && cd /workspace/release && sha256sum * > SHA256SUMS,release)
 	@rm -rf release && mv release.tmp release
+	@ls -l release
+
+# Mozilla signs the add-on (unlisted: not shown on addons.mozilla.org) so release Firefox installs it.
+# Run after `make package`. The keys come from the environment and go into the container by name
+# only (docker -e VAR), so they never appear in a command line, the image, or the repository.
+# Mozilla signs each version once: raise VERSION before signing again.
+sign: docker-build ## Sign the add-on with Mozilla into ./release/*.xpi (needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET)
+	@[ -n "$$WEB_EXT_API_KEY" ] && [ -n "$$WEB_EXT_API_SECRET" ] || { echo "Error: export WEB_EXT_API_KEY and WEB_EXT_API_SECRET first" >&2; exit 1; }
+	@[ -f release/SHA256SUMS ] || { echo "Error: run make package first" >&2; exit 1; }
+	@rm -rf signed.tmp
+	@cid=$$(docker create -e WEB_EXT_API_KEY -e WEB_EXT_API_SECRET $(DOCKER_IMAGE) sh -c 'npm run build && npx web-ext sign --channel unlisted --source-dir dist --artifacts-dir /workspace/signed') && \
+	trap 'docker rm -f $$cid >/dev/null' EXIT && \
+	docker start -a $$cid && \
+	docker cp $$cid:/workspace/signed ./signed.tmp >/dev/null
+	@set -- signed.tmp/*.xpi; [ -f "$$1" ] || { echo "Error: Mozilla returned no signed .xpi" >&2; exit 1; }; \
+	mv "$$1" release/videodownloadsidekick-$(VERSION).xpi
+	@rm -rf signed.tmp
+	@rm -f release/videodownloadsidekick-$(VERSION).zip
+	@cd release && shasum -a 256 videodownloadsidekick-$(VERSION).xpi sidekick-macos-silicon sidekick-macos-intel > SHA256SUMS
 	@ls -l release
 
 test: docker-build ## Run TypeScript (Vitest) and Go unit tests in Docker

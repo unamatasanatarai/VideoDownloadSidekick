@@ -107,7 +107,13 @@ interface LibavInstance {
 }
 
 interface LibavModule {
-  LibAV(opts: { noworker: boolean; base: string }): Promise<LibavInstance>;
+  LibAV(opts: { noworker: boolean; base: string; factory: unknown }): Promise<LibavInstance>;
+}
+
+interface LoadedLibav {
+  mod: LibavModule;
+  /** The emscripten factory, passed to LibAV() so libav.js never loads code from a computed URL. */
+  factory: unknown;
 }
 
 const AVMEDIA_TYPE_VIDEO = 0;
@@ -121,13 +127,17 @@ export function isLibavBundled(): boolean {
   return typeof LIBAV_BUNDLED === "boolean" && LIBAV_BUNDLED;
 }
 
-let modulePromise: Promise<LibavModule> | null = null;
+let modulePromise: Promise<LoadedLibav> | null = null;
 
-function loadModule(): Promise<LibavModule> {
+function loadModule(): Promise<LoadedLibav> {
   if (!isLibavBundled()) return Promise.reject(new Error("libav.js is not bundled in this build"));
   if (!modulePromise) {
-    // @ts-expect-error copied into dist by esbuild.config.mjs; not a TypeScript module
-    modulePromise = import("./libav/libav.mjs").then((m: { default: LibavModule }) => m.default);
+    modulePromise = Promise.all([
+      // @ts-expect-error copied into dist by esbuild.config.mjs; not a TypeScript module
+      import("./libav/libav.mjs") as Promise<{ default: LibavModule }>,
+      // @ts-expect-error copied into dist by esbuild.config.mjs; not a TypeScript module
+      import("./libav/libav.wasm.mjs") as Promise<{ default: unknown }>
+    ]).then(([m, f]) => ({ mod: m.default, factory: f.default }));
     modulePromise.catch(() => {
       modulePromise = null;
     });
@@ -177,8 +187,8 @@ interface Input {
 
 async function remuxNow({ inputs, target, output, signal, onProgress }: RemuxOptions): Promise<void> {
   if (signal.aborted) throw abortError();
-  const mod = await loadModule();
-  const libav = await mod.LibAV({ noworker: true, base: new URL("./libav", self.location.href).href });
+  const { mod, factory } = await loadModule();
+  const libav = await mod.LibAV({ noworker: true, base: new URL("./libav", self.location.href).href, factory });
 
   const files = new Map<string, File>();
   const opened: Input[] = [];
