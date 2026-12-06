@@ -41,9 +41,9 @@ endef
 
 # Unsigned macOS builds of Sidekick (no cgo, so they cross-compile in the Linux container).
 # Apple Silicon binaries get the ad-hoc signature they need from Go's linker.
-SIDEKICK_RELEASE_BUILD = cd /workspace/sidekick && for target in arm64:silicon amd64:intel; do \
-	CGO_ENABLED=0 GOOS=darwin GOARCH=$${target%%:*} go build -trimpath -ldflags "-X main.AppVersion=$(VERSION)" \
-	-o /workspace/release/sidekick-macos-$${target##*:} ./cmd/sidekick || exit 1; done
+SIDEKICK_RELEASE_BUILD = cd /workspace/sidekick && for target in "arm64 silicon" "amd64 intel"; do set -- $$target; \
+	CGO_ENABLED=0 GOOS=darwin GOARCH=$$1 go build -trimpath -ldflags "-X main.AppVersion=$(VERSION)" \
+	-o /workspace/release/sidekick-macos-$$2 ./cmd/sidekick || exit 1; done
 
 build: docker-build ## Build the extension into ./dist/ (for loading into Firefox)
 	@rm -rf dist.tmp dist.old
