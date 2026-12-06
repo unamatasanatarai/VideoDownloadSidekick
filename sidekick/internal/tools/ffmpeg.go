@@ -25,7 +25,7 @@ const (
 	maxFfmpegBinBytes = 512 << 20
 )
 
-// Ffmpeg manages SideKick's private ffmpeg, used when the user has none installed.
+// Ffmpeg manages Sidekick's private ffmpeg, used when the user has none installed.
 type Ffmpeg struct {
 	fetcher
 	Dir        string
@@ -183,7 +183,7 @@ func (f *Ffmpeg) Install(ctx context.Context) (string, error) {
 	defer f.mu.Unlock()
 	final := f.ManagedPath()
 	if final == "" {
-		return "", errors.New("no data folder for SideKick")
+		return "", errors.New("no data folder for Sidekick")
 	}
 	if isExecutable(final) {
 		return final, nil

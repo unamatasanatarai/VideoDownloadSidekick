@@ -156,7 +156,7 @@ describe("sniffer", () => {
     });
   });
 
-  it("leaves YouTube MSE chunks to the SideKick path", () => {
+  it("leaves YouTube MSE chunks to the Sidekick path", () => {
     expect(classifyMediaResponse("https://rr1---sn-x.googlevideo.com/videoplayback?itag=22", "video/mp4", 200, 5_000_000)).toBeNull();
     expect(classifyMediaResponse("https://cdn.example.com/a.mp4", "video/mp4", 200, 5_000_000)?.kind).toBe("direct");
   });

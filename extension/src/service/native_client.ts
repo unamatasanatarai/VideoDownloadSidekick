@@ -1,4 +1,4 @@
-import type { SideKickInfo } from "../shared/types.js";
+import type { SidekickInfo } from "../shared/types.js";
 
 export const NATIVE_HOST_ID = "videodownload.sidekick";
 export const ADDON_PROTOCOL_VERSION = 1;
@@ -20,32 +20,32 @@ export interface NativeEvent {
   [key: string]: unknown;
 }
 
-export interface SideKickStatus {
+export interface SidekickStatus {
   connected: boolean;
-  info?: SideKickInfo;
+  info?: SidekickInfo;
   error?: string;
 }
 
 export class NativeClient {
   private port: browser.runtime.Port | null = null;
-  private info: SideKickInfo | null = null;
+  private info: SidekickInfo | null = null;
   private lastError: string | null = null;
   private lastFailureAt = 0;
-  private connecting: Promise<SideKickInfo> | null = null;
+  private connecting: Promise<SidekickInfo> | null = null;
   private pending = new Map<string, { resolve: (v: NativeEvent) => void; reject: (e: Error) => void }>();
   private eventListeners = new Set<(ev: NativeEvent) => void>();
-  private statusListeners = new Set<(s: SideKickStatus) => void>();
+  private statusListeners = new Set<(s: SidekickStatus) => void>();
 
   onEvent(cb: (ev: NativeEvent) => void): () => void {
     this.eventListeners.add(cb);
     return () => this.eventListeners.delete(cb);
   }
 
-  onStatusChange(cb: (s: SideKickStatus) => void): void {
+  onStatusChange(cb: (s: SidekickStatus) => void): void {
     this.statusListeners.add(cb);
   }
 
-  getStatus(): SideKickStatus {
+  getStatus(): SidekickStatus {
     return {
       connected: Boolean(this.port && this.info),
       info: this.info ?? undefined,
@@ -68,11 +68,11 @@ export class NativeClient {
    * Connects (once) and performs the version handshake. Failed attempts are not retried
    * for 30 s unless `force` is set, so UI refreshes never spawn a host process per call.
    */
-  connect(force = false): Promise<SideKickInfo> {
+  connect(force = false): Promise<SidekickInfo> {
     if (this.port && this.info) return Promise.resolve(this.info);
     if (this.connecting) return this.connecting;
     if (!force && this.lastFailureAt && Date.now() - this.lastFailureAt < RETRY_AFTER_FAILURE_MS) {
-      return Promise.reject(new Error(this.lastError ?? "SideKick unavailable"));
+      return Promise.reject(new Error(this.lastError ?? "Sidekick unavailable"));
     }
     this.connecting = this.doConnect()
       .catch((err: unknown) => {
@@ -88,9 +88,9 @@ export class NativeClient {
     return this.connecting;
   }
 
-  private async doConnect(): Promise<SideKickInfo> {
+  private async doConnect(): Promise<SidekickInfo> {
     const hasPerm = await browser.permissions.contains({ permissions: ["nativeMessaging"] });
-    if (!hasPerm) throw new Error("SideKick permission (nativeMessaging) not granted");
+    if (!hasPerm) throw new Error("Sidekick permission (nativeMessaging) not granted");
 
     const port = browser.runtime.connectNative(NATIVE_HOST_ID);
     this.port = port;
@@ -100,9 +100,9 @@ export class NativeClient {
       const msg = raw as NativeEvent;
       // Progress/events carry `event` and must not settle the pending command.
       if (msg.event === "tools") {
-        // SideKick finished setting up a tool (e.g. downloaded ffmpeg) after the handshake.
+        // Sidekick finished setting up a tool (e.g. downloaded ffmpeg) after the handshake.
         if (this.info) {
-          const tools = msg as unknown as Pick<SideKickInfo, "ffmpeg" | "ffmpegSetup" | "ytdlp">;
+          const tools = msg as unknown as Pick<SidekickInfo, "ffmpeg" | "ffmpegSetup" | "ytdlp">;
           this.info = { ...this.info, ffmpeg: tools.ffmpeg, ffmpegSetup: tools.ffmpegSetup, ytdlp: tools.ytdlp };
           this.emitStatus();
         }
@@ -116,7 +116,7 @@ export class NativeClient {
         const p = this.pending.get(msg.id);
         if (p) {
           this.pending.delete(msg.id);
-          if (msg.ok === false) p.reject(new Error(msg.error || "SideKick command failed"));
+          if (msg.ok === false) p.reject(new Error(msg.error || "Sidekick command failed"));
           else p.resolve(msg);
         }
       }
@@ -126,7 +126,7 @@ export class NativeClient {
       const errMsg =
         (p as browser.runtime.Port & { error?: { message?: string } }).error?.message ??
         browser.runtime.lastError?.message ??
-        "SideKick disconnected";
+        "Sidekick disconnected";
       if (this.port !== port) return;
       this.lastError = errMsg;
       this.lastFailureAt = Date.now();
@@ -138,7 +138,7 @@ export class NativeClient {
     });
 
     const resp = await this.sendCommand({ id: crypto.randomUUID(), cmd: "info" }, INFO_TIMEOUT_MS);
-    const info = resp as unknown as SideKickInfo;
+    const info = resp as unknown as SidekickInfo;
     if (
       typeof info.protocol !== "number" ||
       typeof info.minAddonProtocol !== "number" ||
@@ -146,7 +146,7 @@ export class NativeClient {
       info.protocol < ADDON_PROTOCOL_VERSION
     ) {
       throw new Error(
-        `Incompatible SideKick protocol (host=${String(info.protocol)}, addon=${ADDON_PROTOCOL_VERSION})`
+        `Incompatible Sidekick protocol (host=${String(info.protocol)}, addon=${ADDON_PROTOCOL_VERSION})`
       );
     }
 
@@ -168,7 +168,7 @@ export class NativeClient {
 
   sendCommand(cmd: NativeCommand, timeoutMs?: number): Promise<NativeEvent> {
     const port = this.port;
-    if (!port) return Promise.reject(new Error("SideKick is not connected"));
+    if (!port) return Promise.reject(new Error("Sidekick is not connected"));
     return new Promise((resolve, reject) => {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const settle = <T>(fn: (v: T) => void) => (v: T) => {
@@ -179,7 +179,7 @@ export class NativeClient {
       if (timeoutMs) {
         timer = setTimeout(() => {
           this.pending.delete(cmd.id);
-          reject(new Error(`SideKick did not answer "${cmd.cmd}" in time`));
+          reject(new Error(`Sidekick did not answer "${cmd.cmd}" in time`));
         }, timeoutMs);
       }
       try {

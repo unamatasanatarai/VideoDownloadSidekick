@@ -1,29 +1,29 @@
 <div align="center">
 
-<img src="extension/bitmaps/logo-128-color.png" alt="VideoSidekick logo" width="96" />
+<img src="extension/bitmaps/logo-128-color.png" alt="Video Download Sidekick logo" width="96" />
 
-# VideoSidekick
+# Video Download Sidekick
 
-**Detect, remux, and download web video directly from your Firefox sidebar—self-contained in the browser, with an optional SideKick for `yt-dlp` and `ffmpeg`.**
+**Detect, remux, and download web video directly from your Firefox sidebar—self-contained in the browser, with an optional Sidekick for `yt-dlp` and `ffmpeg`.**
 
 [![Firefox](https://img.shields.io/badge/Firefox-%E2%89%A5%20140.0-FF7139?logo=firefox-browser&logoColor=white)](https://www.mozilla.org/firefox/)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)](#)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](extension/tsconfig.json)
-[![Go](https://img.shields.io/badge/Go-SideKick-00ADD8?logo=go&logoColor=white)](sidekick/go.mod)
+[![Go](https://img.shields.io/badge/Go-Sidekick-00ADD8?logo=go&logoColor=white)](sidekick/go.mod)
 [![Docker](https://img.shields.io/badge/Build-Docker-2496ED?logo=docker&logoColor=white)](Dockerfile)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL--2.0-green.svg)](LICENSE)
 
-[Download Latest Release](https://github.com/unamatasanatarai/VideoDownloadSidekick/releases/latest) · [Quick Start](#quick-start) · [Optional SideKick](#optional-sidekick) · [Developer Commands](#developer-commands)
+[Download Latest Release](https://github.com/unamatasanatarai/VideoDownloadSidekick/releases/latest) · [Quick Start](#quick-start) · [Optional Sidekick](#optional-sidekick) · [Developer Commands](#developer-commands)
 
 </div>
 
 ---
 
-## Why VideoSidekick?
+## Why Video Download Sidekick?
 
 Modern web video is rarely a single file. Streams are split across separate audio and video tracks, chunked into HLS or DASH playlists, or gated behind short-lived request headers.
 
-VideoSidekick runs quietly in Firefox to turn those fragmented streams into ready-to-save media files—without leaving the tab, without copying network URLs into terminal windows, and without sending your browsing data anywhere. It works completely standalone in the browser, and pairs seamlessly with an optional Go companion (**SideKick**) whenever you want `yt-dlp` extraction or `ffmpeg` muxing.
+Video Download Sidekick runs quietly in Firefox to turn those fragmented streams into ready-to-save media files—without leaving the tab, without copying network URLs into terminal windows, and without sending your browsing data anywhere. It works completely standalone in the browser, and pairs seamlessly with an optional Go companion (**Sidekick**) whenever you want `yt-dlp` extraction or `ffmpeg` muxing.
 
 ---
 
@@ -35,8 +35,8 @@ Passively monitors page media requests and parses progressive files, HLS (`.m3u8
 ### In-Browser Remuxing (`libav.js` + OPFS)
 Downloads segmented streams into Origin Private File System (OPFS) storage and remuxes separate video and audio tracks into clean files right inside the browser using a minimal WebAssembly `libav.js` build—no external tools required.
 
-### Optional SideKick
-Need `yt-dlp` site extraction (such as YouTube) or full `ffmpeg` merging? Enable the lightweight Go **SideKick**. It automatically fetches, SHA-256 verifies, and manages `yt-dlp`, `ffmpeg`, and Deno with zero manual setup.
+### Optional Sidekick
+Need `yt-dlp` site extraction (such as YouTube) or full `ffmpeg` merging? Enable the lightweight Go **Sidekick**. It automatically fetches, SHA-256 verifies, and manages `yt-dlp`, `ffmpeg`, and Deno with zero manual setup.
 
 ### Smart Naming & Per-Site Defaults
 Define wildcard or regex naming rules per domain, sanitize filenames for your OS automatically, and set per-site default actions (`Download`, `Save as…`, `Audio only`, or `Copy link`) and preferred quality (`highest` down to `360p`).
@@ -55,7 +55,7 @@ Preview streams, trim clips, inspect stream metadata, pin or blacklist entries, 
 
 ```text
 1. Play a video on any page
-2. Open the VideoSidekick sidebar (Ctrl+Shift+↑ on macOS, Alt+↑ elsewhere)
+2. Open the Video Download Sidekick sidebar (Ctrl+Shift+↑ on macOS, Alt+↑ elsewhere)
 3. Choose a quality or action (Download, Save as…, Audio only, Clip, Inspect)
 4. Save directly via the in-browser WASM pipeline—or route through sidekick for yt-dlp / ffmpeg
 ```
@@ -64,7 +64,7 @@ Preview streams, trim clips, inspect stream metadata, pin or blacklist entries, 
 
 ## What Makes It Different
 
-| | In-Browser Pipeline | With Optional SideKick |
+| | In-Browser Pipeline | With Optional Sidekick |
 |---|---|---|
 | **Setup** | Extension only—no external binaries | One-line macOS installer (or `make sidekick-install`) |
 | **Formats** | Progressive, HLS, DASH | Everything in-browser + `yt-dlp` extractors (e.g. YouTube) |
@@ -96,15 +96,15 @@ The sidebar opens on install. Toggle it anytime with the toolbar button or `Ctrl
 
 ---
 
-## Optional SideKick
+## Optional Sidekick
 
-The extension works on its own. Install SideKick on macOS to unlock `yt-dlp` site support and `ffmpeg` merging:
+The extension works on its own. Install Sidekick on macOS to unlock `yt-dlp` site support and `ffmpeg` merging:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/unamatasanatarai/VideoDownloadSidekick/main/install.sh | sh
 ```
 
-Then click **Enable SideKick** in the extension's settings or welcome page to grant the optional `nativeMessaging` permission.
+Then click **Enable Sidekick** in the extension's settings or welcome page to grant the optional `nativeMessaging` permission.
 
 [`install.sh`](install.sh) downloads the release binary for Apple Silicon or Intel, verifies it against `SHA256SUMS`, registers the native messaging host with Firefox, and bootstraps checksum-verified `yt-dlp`, `ffmpeg`, and Deno into `~/Library/Application Support/VideoSidekick/bin`.
 
@@ -131,9 +131,9 @@ All TypeScript, WebExtension, and Go builds run inside Docker via `make` (withou
 | `make test` | Run Vitest (TypeScript) and `go test` (Go) suites in Docker |
 | `make lint` | Validate `./dist/` with `web-ext lint` |
 | `make check` | Rebuild Docker image and run typecheck, build, tests, lint, and Go build |
-| `make sidekick` | Build the Go SideKick binary (`./sidekick/sidekick`) |
-| `make sidekick-install` | Build and register SideKick with Firefox |
-| `make sidekick-uninstall` | Unregister SideKick from Firefox |
+| `make sidekick` | Build the Go Sidekick binary (`./sidekick/sidekick`) |
+| `make sidekick-install` | Build and register Sidekick with Firefox |
+| `make sidekick-uninstall` | Unregister Sidekick from Firefox |
 | `make clean` | Remove `dist/`, `web-ext-artifacts/`, and `sidekick/sidekick` |
 
 ---
@@ -158,7 +158,7 @@ This runs:
 ## Project Structure
 
 - `extension/` — Firefox Manifest V3 WebExtension (`src/service/`, `src/injected/`, `src/download_worker/`, `src/content/`, `src/shared/`, `tests/`, `vendor/libav/`)
-- `sidekick/` — Optional Go SideKick (`cmd/sidekick/`, `internal/{nm,ffmpeg,ytdlp,picker,installer,tools}/`)
+- `sidekick/` — Optional Go Sidekick (`cmd/sidekick/`, `internal/{nm,ffmpeg,ytdlp,picker,installer,tools}/`)
 - `tools/libav/` — Reproducible Docker build for the minimal `libav.js` WASM bundle
 - `Dockerfile`, `Makefile`, `VERSION`, `.release.sh` — Containerized build, test, and `grel` release pipeline
 

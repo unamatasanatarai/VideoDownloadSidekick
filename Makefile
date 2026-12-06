@@ -8,7 +8,7 @@ VERSION := $(shell cat VERSION)
 .PHONY: help docker-build check build package test lint sidekick sidekick-install sidekick-uninstall clean
 
 help: ## Show all available commands
-	@echo "VideoSidekick — Available Commands:"
+	@echo "Video Download Sidekick — Available Commands:"
 	@echo ""
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  make %-18s %s\n", $$1, $$2}'
 	@echo ""
@@ -39,11 +39,11 @@ define run_in_container
 	docker cp $$cid:/workspace/$(2) ./$(notdir $(2)).tmp >/dev/null
 endef
 
-# Unsigned macOS builds of SideKick (no cgo, so they cross-compile in the Linux container).
+# Unsigned macOS builds of Sidekick (no cgo, so they cross-compile in the Linux container).
 # Apple Silicon binaries get the ad-hoc signature they need from Go's linker.
-SIDEKICK_RELEASE_BUILD = cd /workspace/sidekick && for arch in arm64 amd64; do \
-	CGO_ENABLED=0 GOOS=darwin GOARCH=$$arch go build -trimpath -ldflags "-X main.AppVersion=$(VERSION)" \
-	-o /workspace/release/sidekick-darwin-$$arch ./cmd/sidekick || exit 1; done
+SIDEKICK_RELEASE_BUILD = cd /workspace/sidekick && for target in arm64:silicon amd64:intel; do \
+	CGO_ENABLED=0 GOOS=darwin GOARCH=$${target%%:*} go build -trimpath -ldflags "-X main.AppVersion=$(VERSION)" \
+	-o /workspace/release/sidekick-macos-$${target##*:} ./cmd/sidekick || exit 1; done
 
 build: docker-build ## Build the extension into ./dist/ (for loading into Firefox)
 	@rm -rf dist.tmp dist.old
@@ -51,9 +51,9 @@ build: docker-build ## Build the extension into ./dist/ (for loading into Firefo
 	@if [ -d dist ]; then mv dist dist.old; fi; mv dist.tmp dist; rm -rf dist.old
 	@echo "Built ./dist"
 
-package: docker-build ## Build everything a release ships into ./release/ (add-on .zip, macOS SideKick binaries, SHA256SUMS)
+package: docker-build ## Build everything a release ships into ./release/ (add-on .zip, macOS Sidekick binaries, SHA256SUMS)
 	@rm -rf release.tmp
-	$(call run_in_container,npm run build && npx web-ext build --source-dir dist --artifacts-dir /workspace/release --overwrite-dest && $(SIDEKICK_RELEASE_BUILD) && cd /workspace/release && sha256sum * > SHA256SUMS,release)
+	$(call run_in_container,npm run build && npx web-ext build --source-dir dist --filename "videodownloadsidekick-{version}.zip" --artifacts-dir /workspace/release --overwrite-dest && $(SIDEKICK_RELEASE_BUILD) && cd /workspace/release && sha256sum * > SHA256SUMS,release)
 	@rm -rf release && mv release.tmp release
 	@ls -l release
 
@@ -63,13 +63,13 @@ test: docker-build ## Run TypeScript (Vitest) and Go unit tests in Docker
 lint: docker-build ## Lint the built extension with web-ext lint
 	docker run --rm $(DOCKER_IMAGE) sh -c "npm run build && npm run lint"
 
-sidekick: ## Build the optional Go SideKick binary (./sidekick/sidekick)
+sidekick: ## Build the optional Go Sidekick binary (./sidekick/sidekick)
 	cd sidekick && go build -ldflags "-X main.AppVersion=$(VERSION)-dev" -o sidekick ./cmd/sidekick
 
-sidekick-install: sidekick ## Build and register SideKick with Firefox on this Mac
+sidekick-install: sidekick ## Build and register Sidekick with Firefox on this Mac
 	./sidekick/sidekick install
 
-sidekick-uninstall: ## Unregister SideKick from Firefox
+sidekick-uninstall: ## Unregister Sidekick from Firefox
 	./sidekick/sidekick uninstall
 
 clean: ## Remove generated build artifacts (dist, release, sidekick binary)

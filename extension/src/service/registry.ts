@@ -403,7 +403,7 @@ export class MediaRegistry {
     rawThumbnailUrl: string | undefined,
     rawVariants: ExtractedVariantInput[]
   ): MediaGroup[] {
-    // SideKick's output is untrusted data too (SPEC 11.5).
+    // Sidekick's output is untrusted data too (SPEC 11.5).
     const num = (n: unknown) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? n : undefined);
     const title = sanitizeString(rawTitle, 300) ?? "Extracted media";
     const duration = num(rawDuration);

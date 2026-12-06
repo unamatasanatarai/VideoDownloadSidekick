@@ -229,16 +229,16 @@ export interface DownloadHistoryEntry {
   sourceUrl: string;
 }
 
-export interface SideKickInfo {
+export interface SidekickInfo {
   protocol: number;
   minAddonProtocol: number;
   name: string;
   version: string;
-  /** Present once ffmpeg is usable (the user's own, or one SideKick downloaded). */
+  /** Present once ffmpeg is usable (the user's own, or one Sidekick downloaded). */
   ffmpeg?: { version: string; path: string; managed?: boolean };
-  /** "installing" while SideKick downloads ffmpeg; "failed: …" if that did not work. */
+  /** "installing" while Sidekick downloads ffmpeg; "failed: …" if that did not work. */
   ffmpegSetup?: string;
-  /** yt-dlp is always usable: SideKick downloads its own copy on first use when none exists. */
+  /** yt-dlp is always usable: Sidekick downloads its own copy on first use when none exists. */
   ytdlp?: { installed?: boolean; managed?: boolean; version?: string };
   target?: { os: string; arch: string };
 }
@@ -313,7 +313,7 @@ export type FromServiceToContent =
   | { v: typeof PROTOCOL_VERSION; channel: "service_to_content"; type: "media_updated"; tabId: number; groups: MediaGroup[] }
   | { v: typeof PROTOCOL_VERSION; channel: "service_to_content"; type: "download_progress"; downloadId: string; progress: ProgressState }
   | { v: typeof PROTOCOL_VERSION; channel: "service_to_content"; type: "download_finished"; downloadId: string; ending: EndingReason; partial?: { internalFilename: string; internalBlobUrl: string } }
-  | { v: typeof PROTOCOL_VERSION; channel: "service_to_content"; type: "sidekick_status"; connected: boolean; info?: SideKickInfo; error?: string };
+  | { v: typeof PROTOCOL_VERSION; channel: "service_to_content"; type: "sidekick_status"; connected: boolean; info?: SidekickInfo; error?: string };
 
 export type FromServiceToRunner =
   | { v: typeof PROTOCOL_VERSION; channel: "service_to_runner"; type: "start_download"; downloadId: string; job: DownloadJobSpec }

@@ -38,9 +38,9 @@ export const ERROR_GUIDANCE: Record<ErrorCode, ErrorGuidance> = {
     remedy: "Install and enable the native sidekick to transcode or extract this media."
   },
   sidekick_unavailable: {
-    i18nKey: "errSideKickUnavailable",
-    fallbackMessage: "SideKick is unavailable or incompatible.",
-    remedy: "Install or update videodownload.sidekick, or switch backend to Auto/WASM."
+    i18nKey: "errSidekickUnavailable",
+    fallbackMessage: "Sidekick is unavailable or incompatible.",
+    remedy: "Install or update Sidekick, or switch backend to Auto/WASM."
   },
   invalid_request: {
     i18nKey: "errUnknown",

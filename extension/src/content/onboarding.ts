@@ -1,8 +1,8 @@
 import { getSettings, saveSettings } from "../shared/storage.js";
 import { hasHostAccess, hasNativeMessaging, onPermissionsChanged, requestHostAccess } from "../shared/permissions.js";
-import { renderSideKickInstall, versionText, watchSideKick } from "./sidekick_install.js";
+import { renderSidekickInstall, versionText, watchSidekick } from "./sidekick_install.js";
 
-const ABOUT_ADDONS_HINT = "You can also allow it in about:addons → VideoSidekick → Permissions.";
+const ABOUT_ADDONS_HINT = "You can also allow it in about:addons → Video Download Sidekick → Permissions.";
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -12,7 +12,7 @@ async function init(): Promise<void> {
   const s = await getSettings();
   document.documentElement.setAttribute("data-theme", s.theme);
 
-  const mac = await renderSideKickInstall(document.getElementById("sidekickInstall")!);
+  const mac = await renderSidekickInstall(document.getElementById("sidekickInstall")!);
   document.getElementById("sidekickRow")!.hidden = !mac;
 
   const hostBtn = document.getElementById("hostBtn") as HTMLButtonElement;
@@ -28,30 +28,30 @@ async function init(): Promise<void> {
     hostStatus.classList.toggle("is-error", message !== "");
   }
 
-  function showSideKick(enabled: boolean, message = ""): void {
+  function showSidekick(enabled: boolean, message = ""): void {
     grantBtn.disabled = enabled;
-    grantBtn.textContent = enabled ? "SideKick enabled" : "Enable SideKick";
+    grantBtn.textContent = enabled ? "Sidekick enabled" : "Enable Sidekick";
     grantStatus.textContent = message;
     grantStatus.classList.toggle("is-error", message !== "");
     if (enabled) startWatching();
   }
 
-  // Once enabled, keep checking until SideKick answers: the install command may still be running.
+  // Once enabled, keep checking until Sidekick answers: the install command may still be running.
   let stopWatching: (() => void) | null = null;
   function startWatching(): void {
     if (stopWatching || !mac) return;
-    stopWatching = watchSideKick((status) => {
+    stopWatching = watchSidekick((status) => {
       grantStatus.classList.remove("is-error");
       grantStatus.textContent = status?.connected
         ? `Connected ${versionText(status.info)}`.trim()
-        : "Waiting for SideKick… run the command above in Terminal";
+        : "Waiting for Sidekick… run the command above in Terminal";
     });
   }
 
   async function refresh(): Promise<void> {
     showHost(await hasHostAccess().catch(() => false));
     const settings = await getSettings();
-    showSideKick(settings.sidekickEnabled && (await hasNativeMessaging().catch(() => false)));
+    showSidekick(settings.sidekickEnabled && (await hasNativeMessaging().catch(() => false)));
   }
 
   hostBtn.addEventListener("click", async () => {
@@ -69,13 +69,13 @@ async function init(): Promise<void> {
       const granted = await browser.permissions.request({ permissions: ["nativeMessaging"] });
       if (granted) {
         await saveSettings({ sidekickEnabled: true });
-        showSideKick(true);
+        showSidekick(true);
       } else {
-        showSideKick(false, "Not granted");
+        showSidekick(false, "Not granted");
       }
     } catch (e) {
       console.error("nativeMessaging permission request failed", e);
-      showSideKick(false, `Request failed: ${errorText(e)}`);
+      showSidekick(false, `Request failed: ${errorText(e)}`);
     }
   });
 

@@ -1,7 +1,7 @@
 import { PROTOCOL_VERSION, type UserSettings } from "../shared/types.js";
 import { getBlacklist, getSettings, getSmartNamingRules, saveSettings } from "../shared/storage.js";
 import { ACTION_LABELS, isDefaultAction, isPreferredQuality } from "../shared/actions.js";
-import { getSideKickStatus, renderSideKickInstall, versionText, watchSideKick } from "./sidekick_install.js";
+import { getSidekickStatus, renderSidekickInstall, versionText, watchSidekick } from "./sidekick_install.js";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const themeEl = $<HTMLSelectElement>("theme");
@@ -25,19 +25,19 @@ function clampInt(raw: string, min: number, max: number, fallback: number): numb
 
 // Known synchronously so the click handler's first await can be permissions.request (user gesture).
 let sidekickOn = false;
-/** Set while waiting for an enabled but not yet reachable SideKick (the install may still be running). */
+/** Set while waiting for an enabled but not yet reachable Sidekick (the install may still be running). */
 let stopWatching: (() => void) | null = null;
 
-function renderSideKickButton(): void {
-  const btn = $("enableSideKickBtn");
-  btn.textContent = sidekickOn ? "Turn off" : "Enable SideKick";
+function renderSidekickButton(): void {
+  const btn = $("enableSidekickBtn");
+  btn.textContent = sidekickOn ? "Turn off" : "Enable Sidekick";
   btn.className = sidekickOn ? "" : "btn-primary";
 }
 
 async function sidekickLine(force = false): Promise<void> {
   const s = await getSettings();
   sidekickOn = s.sidekickEnabled;
-  renderSideKickButton();
+  renderSidekickButton();
   if (!s.sidekickEnabled) {
     stopWatching?.();
     stopWatching = null;
@@ -45,7 +45,7 @@ async function sidekickLine(force = false): Promise<void> {
     return;
   }
   sidekickStatus.textContent = "Checking…";
-  const res = await getSideKickStatus(force);
+  const res = await getSidekickStatus(force);
   if (res?.connected) {
     stopWatching?.();
     stopWatching = null;
@@ -67,7 +67,7 @@ async function sidekickLine(force = false): Promise<void> {
     if (setup === "installing") setTimeout(() => void sidekickLine(), 3000);
   } else {
     sidekickStatus.textContent = "Not installed or not reachable yet. Run the install command above; this updates by itself.";
-    stopWatching ??= watchSideKick((status) => {
+    stopWatching ??= watchSidekick((status) => {
       if (status?.connected) void sidekickLine();
     });
   }
@@ -113,7 +113,7 @@ async function init(): Promise<void> {
   smartEl.checked = s.smartNamingEnabled;
   saveAsEl.checked = s.saveAsPrompt;
   privateEl.checked = s.recordPrivateMedia;
-  $("sidekickRow").hidden = !(await renderSideKickInstall($("sidekickInstall")));
+  $("sidekickRow").hidden = !(await renderSidekickInstall($("sidekickInstall")));
   await sidekickLine(true);
 }
 
@@ -147,7 +147,7 @@ for (const el of [actionEl, qualityEl, themeEl, backendEl, containerEl, minSizeE
   el.addEventListener("change", () => void persist());
 }
 
-$("enableSideKickBtn").addEventListener("click", async () => {
+$("enableSidekickBtn").addEventListener("click", async () => {
   if (sidekickOn) {
     await saveSettings({ sidekickEnabled: false });
     await sidekickLine();
@@ -179,7 +179,7 @@ $("exportSettingsBtn").addEventListener("click", async () => {
   const data = { settings: await getSettings(), smartNamingRules: await getSmartNamingRules(), blacklist: await getBlacklist() };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   try {
-    await browser.downloads.download({ url, filename: "videosidekick-settings.json", saveAs: true });
+    await browser.downloads.download({ url, filename: "videodownloadsidekick-settings.json", saveAs: true });
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }

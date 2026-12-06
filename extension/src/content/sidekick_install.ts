@@ -1,16 +1,16 @@
 /**
- * How users get SideKick: a one-line Terminal command (macOS only; SideKick is not
+ * How users get Sidekick: a one-line Terminal command (macOS only; Sidekick is not
  * signed, and files fetched with curl are not quarantined, so macOS runs it without a prompt).
  * Shared by the welcome page and the settings page.
  */
-import { PROTOCOL_VERSION, type SideKickInfo } from "../shared/types.js";
+import { PROTOCOL_VERSION, type SidekickInfo } from "../shared/types.js";
 
 export const SIDEKICK_INSTALL_COMMAND =
   "curl -fsSL https://raw.githubusercontent.com/unamatasanatarai/VideoDownloadSidekick/main/install.sh | sh";
 
-export interface SideKickStatus {
+export interface SidekickStatus {
   connected: boolean;
-  info?: Partial<SideKickInfo>;
+  info?: Partial<SidekickInfo>;
   error?: string;
 }
 
@@ -18,16 +18,16 @@ export async function isMac(): Promise<boolean> {
   return (await browser.runtime.getPlatformInfo()).os === "mac";
 }
 
-/** Fills `box` with the install command and a Copy button, or a note that SideKick is macOS-only. */
-export async function renderSideKickInstall(box: HTMLElement): Promise<boolean> {
+/** Fills `box` with the install command and a Copy button, or a note that Sidekick is macOS-only. */
+export async function renderSidekickInstall(box: HTMLElement): Promise<boolean> {
   if (!(await isMac())) {
     const note = document.createElement("p");
-    note.textContent = "SideKick is available for macOS only.";
+    note.textContent = "Sidekick is available for macOS only.";
     box.replaceChildren(note);
     return false;
   }
   const intro = document.createElement("p");
-  intro.textContent = "Paste this into Terminal (Applications → Utilities). It installs or updates SideKick:";
+  intro.textContent = "Paste this into Terminal (Applications → Utilities). It installs or updates Sidekick:";
   const cmd = document.createElement("code");
   cmd.className = "install-command";
   cmd.textContent = SIDEKICK_INSTALL_COMMAND;
@@ -55,21 +55,21 @@ export async function renderSideKickInstall(box: HTMLElement): Promise<boolean> 
   return true;
 }
 
-export async function getSideKickStatus(force: boolean): Promise<SideKickStatus | undefined> {
+export async function getSidekickStatus(force: boolean): Promise<SidekickStatus | undefined> {
   return (await browser.runtime
     .sendMessage({ v: PROTOCOL_VERSION, channel: "content_to_service", type: "get_sidekick_status", force })
-    .catch(() => undefined)) as SideKickStatus | undefined;
+    .catch(() => undefined)) as SidekickStatus | undefined;
 }
 
 /**
- * Checks every few seconds until SideKick answers (the user may still be running the install
+ * Checks every few seconds until Sidekick answers (the user may still be running the install
  * command), calling `onStatus` each time. Returns a function that stops the checks.
  */
-export function watchSideKick(onStatus: (s: SideKickStatus | undefined) => void, intervalMs = 3000): () => void {
+export function watchSidekick(onStatus: (s: SidekickStatus | undefined) => void, intervalMs = 3000): () => void {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const tick = async (): Promise<void> => {
-    const status = await getSideKickStatus(true);
+    const status = await getSidekickStatus(true);
     if (stopped) return;
     onStatus(status);
     if (!status?.connected) timer = setTimeout(() => void tick(), intervalMs);
@@ -81,7 +81,7 @@ export function watchSideKick(onStatus: (s: SideKickStatus | undefined) => void,
   };
 }
 
-export function versionText(info: Partial<SideKickInfo> | undefined): string {
+export function versionText(info: Partial<SidekickInfo> | undefined): string {
   const v = info?.version;
   return !v ? "" : /^\d/.test(v) ? `v${v}` : v;
 }

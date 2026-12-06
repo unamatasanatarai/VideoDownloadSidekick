@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "VideoSidekick",
+  "name": "Video Download Sidekick",
   "version": "1.0.0",
   "description": "__MSG_appDesc__",
   "default_locale": "en",
@@ -52,7 +52,7 @@
     ]
   },
   "action": {
-    "default_title": "VideoSidekick",
+    "default_title": "Video Download Sidekick",
     "default_icon": {
       "16": "bitmaps/logo-16-grey.png",
       "32": "bitmaps/logo-32-grey.png"
@@ -65,7 +65,7 @@
       "32": "bitmaps/logo-32.png"
     },
     "open_at_install": true,
-    "default_title": "VideoDownloadSidekick"
+    "default_title": "Video Download Sidekick"
   },
   "options_ui": {
     "page": "content/options.html",

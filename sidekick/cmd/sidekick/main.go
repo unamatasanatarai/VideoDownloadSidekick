@@ -197,7 +197,7 @@ func (s *server) setupTools() {
 
 // ytdlpInfo describes the yt-dlp that will be used. It never runs yt-dlp (a one-file build can
 // take seconds to start) so "info" always answers quickly. yt-dlp is always available: the
-// SideKick downloads its own copy on first use if needed.
+// Sidekick downloads its own copy on first use if needed.
 func (s *server) ytdlpInfo() map[string]any {
 	path, managed := s.ytdlp.Resolve()
 	info := map[string]any{"managed": managed, "installed": path != ""}
@@ -207,7 +207,7 @@ func (s *server) ytdlpInfo() map[string]any {
 	return info
 }
 
-// ytdlpTools returns the yt-dlp to run (installing SideKick's own copy on first use) and the
+// ytdlpTools returns the yt-dlp to run (installing Sidekick's own copy on first use) and the
 // JavaScript runtime YouTube needs ("" if it can't be set up; other sites work without it).
 func (s *server) ytdlpTools(ctx context.Context) (bin string, managed bool, deno string, err error) {
 	bin, managed = s.ytdlp.Resolve()
@@ -244,7 +244,7 @@ func (s *server) retryWithFreshYtdlp(ctx context.Context, bin string, managed bo
 	return err
 }
 
-// extract runs yt-dlp, installing or refreshing SideKick's own copy when needed.
+// extract runs yt-dlp, installing or refreshing Sidekick's own copy when needed.
 func (s *server) extract(ctx context.Context, pageURL string) (*ytdlp.NormalizedMediaGroup, error) {
 	bin, managed, deno, err := s.ytdlpTools(ctx)
 	if err != nil {
@@ -260,7 +260,7 @@ func (s *server) extract(ctx context.Context, pageURL string) (*ytdlp.Normalized
 }
 
 // ytdlpDownload lets yt-dlp fetch and merge the chosen formats itself: it knows each site's
-// throttling and signature rules, and its URLs never have to leave SideKick.
+// throttling and signature rules, and its URLs never have to leave Sidekick.
 func (s *server) ytdlpDownload(ctx context.Context, req Request) map[string]any {
 	outPath, err := ffmpeg.ValidateOutputPath(defaultRoot(req), req.OutputPath)
 	if err != nil {
@@ -459,8 +459,8 @@ func (s *server) dispatch(req Request) {
 	}()
 }
 
-// prepareTools downloads what SideKick would otherwise fetch on first use (yt-dlp, ffmpeg and
-// Deno), so it works right away. A failure is only reported: SideKick retries when it runs.
+// prepareTools downloads what Sidekick would otherwise fetch on first use (yt-dlp, ffmpeg and
+// Deno), so it works right away. A failure is only reported: Sidekick retries when it runs.
 func prepareTools() {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
 	defer cancel()
@@ -473,7 +473,7 @@ func prepareTools() {
 		outMu.Lock()
 		defer outMu.Unlock()
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "  %s: not set up now (%v); SideKick will try again when it runs\n", name, err)
+			fmt.Fprintf(os.Stderr, "  %s: not set up now (%v); Sidekick will try again when it runs\n", name, err)
 			return
 		}
 		fmt.Printf("  %s: ready (%s)\n", name, path)
@@ -525,7 +525,7 @@ func main() {
 		sys := fs.Bool("system", false, "install system-wide")
 		_ = fs.Bool("user", true, "install for current user")
 		noTools := fs.Bool("no-tools", false, "install: don't download yt-dlp, ffmpeg and Deno now (they are fetched on first use)")
-		purge := fs.Bool("purge", false, "uninstall: also delete SideKick's folder (this program and the tools it downloaded)")
+		purge := fs.Bool("purge", false, "uninstall: also delete Sidekick's folder (this program and the tools it downloaded)")
 		_ = fs.Parse(os.Args[2:])
 
 		if os.Args[1] == "install" {
@@ -552,7 +552,7 @@ func main() {
 				err = os.RemoveAll(dir)
 			}
 			if err != nil {
-				fmt.Fprintf(os.Stderr, "couldn't delete SideKick's folder: %v\n", err)
+				fmt.Fprintf(os.Stderr, "couldn't delete Sidekick's folder: %v\n", err)
 				os.Exit(1)
 			}
 			fmt.Printf("Deleted %s\n", dir)

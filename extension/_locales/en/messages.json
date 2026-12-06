@@ -1,6 +1,6 @@
 {
   "appDesc": {
-    "message": "Detect and download progressive, HLS, and DASH media with a tiered in-browser pipeline and optional SideKick."
+    "message": "Detect and download progressive, HLS, and DASH media with a tiered in-browser pipeline and optional Sidekick."
   },
   "protectedBadge": {
     "message": "Protected content — can't be downloaded"
@@ -47,8 +47,8 @@
   "errUnsupported": {
     "message": "This stream format or codec requires the native sidekick for transcoding."
   },
-  "errSideKickUnavailable": {
-    "message": "SideKick is not installed or incompatible. Install/update SideKick or switch to in-browser backend."
+  "errSidekickUnavailable": {
+    "message": "Sidekick is not installed or incompatible. Install/update Sidekick or switch to in-browser backend."
   },
   "errUnknown": {
     "message": "Download failed unexpectedly. Check diagnostics and retry."

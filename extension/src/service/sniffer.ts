@@ -16,7 +16,7 @@ const AD_HOST_PATTERNS = [
 
 /**
  * Hosts that only ever serve MSE chunks (not standalone media). Such sites are handled by the
- * SideKick + yt-dlp path (SPEC 0.1 / 6.4), so their chunks are never listed as media.
+ * Sidekick + yt-dlp path (SPEC 0.1 / 6.4), so their chunks are never listed as media.
  */
 const MSE_CHUNK_HOST_PATTERNS = ["googlevideo.com"];
 

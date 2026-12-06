@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && chmod +x /usr/local/bin/yt-dlp \
     && rm -rf /var/lib/apt/lists/*
 
-# /workspace mirrors the repository: VERSION, extension/ (the add-on) and sidekick/ (SideKick).
+# /workspace mirrors the repository: VERSION, extension/ (the add-on) and sidekick/ (Sidekick).
 WORKDIR /workspace/extension
 
 COPY VERSION /workspace/VERSION

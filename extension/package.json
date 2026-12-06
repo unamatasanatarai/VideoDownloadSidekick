@@ -1,7 +1,7 @@
 {
-  "name": "videosidekick",
+  "name": "videodownloadsidekick",
   "version": "1.0.0",
-  "description": "Self-contained MV3 Firefox WebExtension for media detection and tiered downloading with optional Go SideKick.",
+  "description": "Self-contained MV3 Firefox WebExtension for media detection and tiered downloading with optional Go Sidekick.",
   "private": true,
   "type": "module",
   "scripts": {

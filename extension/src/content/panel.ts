@@ -5,7 +5,7 @@ import {
   type MediaGroup,
   type MediaVariant,
   type PersistedJob,
-  type SideKickInfo,
+  type SidekickInfo,
   type StreamCapture,
   type UserSettings
 } from "../shared/types.js";
@@ -36,7 +36,7 @@ const state = {
   jobs: [] as PersistedJob[],
   sidekick: false,
   sidekickEnabled: false,
-  /** SideKick already has a yt-dlp: a slow search is the site, not a first-time setup. */
+  /** Sidekick already has a yt-dlp: a slow search is the site, not a first-time setup. */
   ytdlpReady: false,
   hostAccess: true,
   notice: "" as string,
@@ -266,9 +266,9 @@ function renderTopbar(): void {
   scope.setAttribute("aria-pressed", String(state.showAll));
   const children: Node[] = [title];
   if (state.sidekick) {
-    const dot = el("span", { className: "status-dot", title: "SideKick connected" });
+    const dot = el("span", { className: "status-dot", title: "Sidekick connected" });
     dot.setAttribute("role", "img");
-    dot.setAttribute("aria-label", "SideKick connected");
+    dot.setAttribute("aria-label", "Sidekick connected");
     children.push(dot);
   }
   children.push(
@@ -292,7 +292,7 @@ function renderNotice(): void {
         console.error("host permission request failed", e);
         state.hostAccess = false;
         showNotice(
-          `Request failed: ${e instanceof Error ? e.message : String(e)}. Allow it in about:addons → VideoSidekick → Permissions.`
+          `Request failed: ${e instanceof Error ? e.message : String(e)}. Allow it in about:addons → Video Download Sidekick → Permissions.`
         );
         return;
       }
@@ -301,7 +301,7 @@ function renderNotice(): void {
         renderNotice();
         void loadMedia();
       } else {
-        showNotice("Not granted. You can also allow it in about:addons → VideoSidekick → Permissions.");
+        showNotice("Not granted. You can also allow it in about:addons → Video Download Sidekick → Permissions.");
       }
     });
     nodes.push(
@@ -346,11 +346,11 @@ function renderMedia(): void {
     if (isAutoSearchingPage()) {
       empty.replaceChildren(searchingNote());
     } else if (state.sidekick && !state.showAll && /^https?:/i.test(state.tabUrl)) {
-      const btn = el("button", { type: "button", textContent: "Find with SideKick" });
-      btn.addEventListener("click", () => void extractWithSideKick(btn));
+      const btn = el("button", { type: "button", textContent: "Find with Sidekick" });
+      btn.addEventListener("click", () => void extractWithSidekick(btn));
       empty.append(btn);
     } else if (!state.sidekickEnabled) {
-      const link = el("button", { type: "button", className: "link-btn", textContent: "Sites like YouTube need SideKick" });
+      const link = el("button", { type: "button", className: "link-btn", textContent: "Sites like YouTube need Sidekick" });
       link.addEventListener("click", () => void browser.runtime.openOptionsPage());
       empty.append(link);
     }
@@ -366,8 +366,8 @@ function renderMedia(): void {
     list.append(more);
   } else if (state.sidekick && !state.showAll && /^https?:/i.test(state.tabUrl)) {
     const more = el("li", { className: "media" });
-    const btn = el("button", { type: "button", className: "link-btn", textContent: "Find more qualities with SideKick" });
-    btn.addEventListener("click", () => void extractWithSideKick(btn));
+    const btn = el("button", { type: "button", className: "link-btn", textContent: "Find more qualities with Sidekick" });
+    btn.addEventListener("click", () => void extractWithSidekick(btn));
     more.append(btn);
     list.append(more);
   }
@@ -672,7 +672,7 @@ async function startDownload(
   await loadJobs();
 }
 
-// --- automatic SideKick lookup ------------------------------------------------------
+// --- automatic Sidekick lookup ------------------------------------------------------
 
 /** Wait this long after a page shows up, so media the browser detects by itself comes first. */
 const AUTO_SEARCH_DELAY_MS = 2000;
@@ -695,7 +695,7 @@ function isAutoSearchingPage(): boolean {
   return autoSearching !== "" && autoSearching === pageKey(state.tabUrl);
 }
 
-/** Asks SideKick about the page when the browser found nothing for it (e.g. YouTube). */
+/** Asks Sidekick about the page when the browser found nothing for it (e.g. YouTube). */
 function scheduleAutoSearch(): void {
   clearTimeout(autoSearchTimer);
   if (!state.sidekick || state.showAll || state.tabId < 0 || !/^https?:/i.test(state.tabUrl)) return;
@@ -717,16 +717,16 @@ async function autoSearch(key: string, tabId: number): Promise<void> {
 }
 
 function searchingNote(): HTMLElement {
-  const note = el("p", { className: "searching", textContent: "Looking this page up with SideKick…" });
+  const note = el("p", { className: "searching", textContent: "Looking this page up with Sidekick…" });
   note.setAttribute("role", "status");
   return note;
 }
 
-async function extractWithSideKick(btn: HTMLButtonElement): Promise<void> {
+async function extractWithSidekick(btn: HTMLButtonElement): Promise<void> {
   btn.disabled = true;
   const label = btn.textContent;
   btn.textContent = "Searching…";
-  // The very first search also downloads yt-dlp into SideKick.
+  // The very first search also downloads yt-dlp into Sidekick.
   const slow = setTimeout(
     () => (btn.textContent = state.ytdlpReady ? "Still searching… (some sites take a while)" : "Still searching… (first time sets up yt-dlp)"),
     6000
@@ -938,7 +938,7 @@ async function loadActiveTab(): Promise<void> {
   state.tabUrl = tab?.url ?? "";
 }
 
-async function loadSideKick(force = false): Promise<void> {
+async function loadSidekick(force = false): Promise<void> {
   const settings = await getSettings();
   state.settings = settings;
   state.sidekickEnabled = settings.sidekickEnabled;
@@ -947,7 +947,7 @@ async function loadSideKick(force = false): Promise<void> {
     state.sidekick = false;
     return;
   }
-  const res = await send<{ connected: boolean; info?: SideKickInfo }>({ type: "get_sidekick_status", force });
+  const res = await send<{ connected: boolean; info?: SidekickInfo }>({ type: "get_sidekick_status", force });
   state.sidekick = Boolean(res?.connected);
   state.ytdlpReady = Boolean(res?.info?.ytdlp?.installed);
 }
@@ -955,7 +955,7 @@ async function loadSideKick(force = false): Promise<void> {
 async function refreshAll(): Promise<void> {
   state.hostAccess = await hasHostAccess().catch(() => true);
   await loadActiveTab();
-  await Promise.all([loadSideKick(), loadJobs()]);
+  await Promise.all([loadSidekick(), loadJobs()]);
   renderNotice();
   await loadMedia();
 }
@@ -988,7 +988,7 @@ browser.tabs.onUpdated.addListener((tabId, change) => {
 
 browser.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && (changes.settings || changes.smartNamingRules)) filenameCache.clear();
-  if (area === "local" && changes.settings) void loadSideKick().then(() => {
+  if (area === "local" && changes.settings) void loadSidekick().then(() => {
     renderTopbar();
     renderMedia();
     scheduleAutoSearch();

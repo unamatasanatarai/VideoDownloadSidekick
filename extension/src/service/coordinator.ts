@@ -379,12 +379,12 @@ export class DownloadCoordinator {
     // Extracting audio from a progressive video file needs ffmpeg.
     if (mode === "audio_only" && variant.hasVideo && variant.pipeline.resolver === "direct") {
       if (!settings.sidekickEnabled) {
-        return { error: "Extracting audio from this file needs SideKick (see Settings)." };
+        return { error: "Extracting audio from this file needs Sidekick (see Settings)." };
       }
       backend = "sidekick";
     }
     if (backend === "sidekick" && !settings.sidekickEnabled) {
-      return { error: "This download needs SideKick. Enable it in Settings." };
+      return { error: "This download needs Sidekick. Enable it in Settings." };
     }
 
     const container: ContainerFormat =
@@ -510,7 +510,7 @@ export class DownloadCoordinator {
     }
     if (p.resolver === "direct") return p.backend === "wasm" ? "runner" : "browser";
     if (p.backend === "auto") {
-      // Prefer ffmpeg for streams when SideKick is set up: it produces a single real MP4.
+      // Prefer ffmpeg for streams when Sidekick is set up: it produces a single real MP4.
       const settings = await getSettings();
       if (settings.sidekickEnabled) {
         const info = await this.nativeClient.connect().catch(() => null);
@@ -535,7 +535,7 @@ export class DownloadCoordinator {
       this.log(`Starting ${job.downloadId} via ${transport} (${spec.pipeline.resolver} -> ${spec.filename})`);
       if (transport === "browser") await this.launchBrowser(job, spec);
       else if (transport === "runner") await this.launchRunner(job, spec);
-      else await this.launchSideKick(job, spec);
+      else await this.launchSidekick(job, spec);
       await this.persistQueue();
     } catch (err) {
       const code = err instanceof JobError ? err.code : job.transport === "sidekick" ? "sidekick_unavailable" : "unknown";
@@ -576,7 +576,7 @@ export class DownloadCoordinator {
     } satisfies FromServiceToRunner);
   }
 
-  private async launchSideKick(job: PersistedJob, spec: DownloadJobSpec): Promise<void> {
+  private async launchSidekick(job: PersistedJob, spec: DownloadJobSpec): Promise<void> {
     try {
       await this.nativeClient.connect(true);
     } catch (err) {

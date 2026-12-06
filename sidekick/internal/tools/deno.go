@@ -41,7 +41,7 @@ func DenoAsset(goos, goarch string) string {
 	return fmt.Sprintf("deno-%s-%s.zip", arch, triple)
 }
 
-// Deno manages SideKick's private Deno, used only as yt-dlp's JavaScript runtime.
+// Deno manages Sidekick's private Deno, used only as yt-dlp's JavaScript runtime.
 type Deno struct {
 	fetcher
 	Dir     string
@@ -98,7 +98,7 @@ func (d *Deno) Install(ctx context.Context) (string, error) {
 	defer d.mu.Unlock()
 	final := d.ManagedPath()
 	if final == "" {
-		return "", errors.New("no data folder for SideKick")
+		return "", errors.New("no data folder for Sidekick")
 	}
 	if isExecutable(final) {
 		return final, nil

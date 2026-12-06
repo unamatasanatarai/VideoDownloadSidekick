@@ -1,4 +1,4 @@
-// Package tools locates the external programs SideKick uses (ffmpeg, yt-dlp) and keeps a
+// Package tools locates the external programs Sidekick uses (ffmpeg, yt-dlp) and keeps a
 // private, self-updating copy of yt-dlp so users never have to install it themselves.
 package tools
 
@@ -55,7 +55,7 @@ func isExecutable(p string) bool {
 }
 
 // FindSystem returns the absolute path of a user-installed program, or "".
-// VDS_IGNORE_SYSTEM_TOOLS=1 hides user installs (to test or force SideKick's own copies).
+// VDS_IGNORE_SYSTEM_TOOLS=1 hides user installs (to test or force Sidekick's own copies).
 func FindSystem(name string) string {
 	if os.Getenv("VDS_IGNORE_SYSTEM_TOOLS") == "1" {
 		return ""
@@ -75,8 +75,8 @@ func FindSystem(name string) string {
 	return ""
 }
 
-// DataDir is where SideKick keeps its own tools.
-// AppDir is SideKick's own folder: DataDir's parent, which also holds SideKick itself when
+// DataDir is where Sidekick keeps its own tools.
+// AppDir is Sidekick's own folder: DataDir's parent, which also holds Sidekick itself when
 // it was installed with install.sh. Refuses anything that isn't named after the app, so a purge
 // can never delete an unrelated folder.
 func AppDir() (string, error) {
@@ -86,7 +86,7 @@ func AppDir() (string, error) {
 	}
 	dir := filepath.Dir(data)
 	if !strings.EqualFold(filepath.Base(dir), "VideoSidekick") {
-		return "", fmt.Errorf("unexpected SideKick folder %q", dir)
+		return "", fmt.Errorf("unexpected Sidekick folder %q", dir)
 	}
 	return dir, nil
 }
@@ -199,7 +199,7 @@ func (f *fetcher) request(ctx context.Context, rawURL, accept string) (*http.Req
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "VideoSidekick-sidekick")
+	req.Header.Set("User-Agent", "VideoDownloadSidekick-Sidekick")
 	if accept != "" {
 		req.Header.Set("Accept", accept)
 	}
@@ -325,7 +325,7 @@ func readVersionFile(path string) string {
 	return strings.TrimSpace(string(b))
 }
 
-// Ytdlp manages SideKick's private yt-dlp.
+// Ytdlp manages Sidekick's private yt-dlp.
 type Ytdlp struct {
 	fetcher
 	Dir         string
@@ -435,7 +435,7 @@ func (y *Ytdlp) Install(ctx context.Context) (string, error) {
 	y.mu.Lock()
 	defer y.mu.Unlock()
 	if y.Dir == "" {
-		return "", errors.New("no data folder for SideKick")
+		return "", errors.New("no data folder for Sidekick")
 	}
 	// Another caller just installed it while we waited for the lock.
 	if !y.installedAt.IsZero() && time.Since(y.installedAt) < time.Minute && isExecutable(y.ManagedPath()) {

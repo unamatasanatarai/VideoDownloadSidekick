@@ -11,7 +11,7 @@ import (
 const (
 	HostID          = "videodownload.sidekick"
 	AllowedAddonID  = "videodownloadsidekick@videodownload.sidekick"
-	HostDescription = "VideoSidekick SideKick"
+	HostDescription = "Sidekick for Video Download Sidekick"
 )
 
 type HostManifest struct {

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-APP_NAME="VideoSidekick"
+APP_NAME="Video Download Sidekick"
 TEST_CMD="make check"
 BUILD_CMD="make package"
 RELEASE_ASSETS=(
-    'release/videosidekick-${version}.zip'
-    'release/sidekick-darwin-arm64'
-    'release/sidekick-darwin-amd64'
-    'release/SHA256SUMS'
+	'release/videodownloadsidekick-${version}.zip'
+	'release/sidekick-macos-silicon'
+	'release/sidekick-macos-intel'
+	'release/SHA256SUMS'
 )
